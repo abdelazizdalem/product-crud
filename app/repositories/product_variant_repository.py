@@ -16,6 +16,10 @@ class ProductVariantRepository:
     def get_all(self):
         return self.db.query(ProductVariant).all()
 
+    def get_by_id(self, variant_id: int):
+        return self.db.query(ProductVariant).filter(
+            ProductVariant.id == variant_id).first()
+
     def get_by_product_id(self, product_id: int):
         return self.db.query(ProductVariant).filter(
             ProductVariant.product_id == product_id).all()

@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 from starlette.types import Lifespan
 from app.database import Base, SessionLocal, engine, get_db
 from app.models.product import Product, ProductVariant
-from app.routers.products_router import router
+from app.routers.products_router import productsRouter
 
 
 @asynccontextmanager
@@ -17,7 +17,14 @@ async def ctx(app: FastAPI):
 
 
 app = FastAPI(lifespan=ctx)
-app.include_router(router)
+
+
+@app.get("/")
+def HelloWorld():
+    return {"hello": "world"}
+
+
+app.include_router(productsRouter)
 
 
 def seed_database():

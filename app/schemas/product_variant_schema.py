@@ -1,4 +1,3 @@
-from app.schemas.product_schema import ProductWithVariantsResponse
 from pydantic import BaseModel, Field, ConfigDict, field_validator
 from typing import Optional
 
