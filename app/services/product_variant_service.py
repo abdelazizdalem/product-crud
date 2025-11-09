@@ -1,8 +1,11 @@
 from typing import List, Optional
 from sqlalchemy.orm import Session
+from sqlalchemy.exc import IntegrityError
+from fastapi import HTTPException
 
 from app.models.product import ProductVariant
 from app.repositories.product_variant_repository import ProductVariantRepository
+from app.repositories.product_repository import ProductRepository
 from app.schemas import ProductVariantCreate, ProductVariantUpdate
 
 
@@ -10,6 +13,8 @@ class ProductVariantService:
     
     def __init__(self, db: Session):
         self.repository = ProductVariantRepository(db)
+        self.product_repository = ProductRepository(db)
+        self.db = db
     
     def get_all_variants(self) -> List[ProductVariant]:
         return self.repository.get_all()
@@ -21,6 +26,10 @@ class ProductVariantService:
         return self.repository.get_by_product_id(product_id)
     
     def create_variant(self, variant_data: ProductVariantCreate) -> ProductVariant:
+        product = self.product_repository.get_by_id(variant_data.product_id)
+        if not product:
+            raise HTTPException(status_code=404, detail=f"Product with id {variant_data.product_id} not found")
+        
         variant = ProductVariant(
             color=variant_data.color,
             size=variant_data.size,
@@ -30,7 +39,16 @@ class ProductVariantService:
             product_id=variant_data.product_id
         )
         
-        return self.repository.create(variant)
+        try:
+            return self.repository.create(variant)
+        except IntegrityError as e:
+            self.db.rollback()
+            if "UNIQUE constraint failed" in str(e) or "unique_product_attributes" in str(e):
+                raise HTTPException(
+                    status_code=409, 
+                    detail=f"A variant with color '{variant_data.color}' and size '{variant_data.size}' already exists for this product"
+                )
+            raise HTTPException(status_code=500, detail=f"Database integrity error: {str(e)}")
     
     def update_variant(
         self, 

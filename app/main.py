@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 from starlette.types import Lifespan
 from app.database import Base, SessionLocal, engine, get_db
 from app.models.product import Product, ProductVariant
+from app.routers.product_variants_router import productVariantsRouter
 from app.routers.products_router import productsRouter
 
 
@@ -25,10 +26,10 @@ def HelloWorld():
 
 
 app.include_router(productsRouter)
+app.include_router(productVariantsRouter)
+
 
 # populate with 10k products
-
-
 def seed_database():
     import random
     import string

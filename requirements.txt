@@ -3,3 +3,7 @@ SQLAlchemy
 pydantic
 psycopg2-binary
 redis
+pytest
+pytest-cov
+httpx
+fakeredis

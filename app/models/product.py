@@ -16,7 +16,7 @@ class Product(Base):
 
     def __init__(self, name: str, description: str | None = None, guaranteed: bool = False):
         self.name = name
-        self.descriprtion = description
+        self.description = description
         self.guaranteed = guaranteed
 
 

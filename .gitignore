@@ -59,6 +59,11 @@ ENV/
 # Docker volumes (if any local persistence)
 .dockerignore
 
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+
 # OS
 .DS_Store
 Thumbs.db
